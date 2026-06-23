@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AMS Facilities Manager - Rooms</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f5f7fb;
+            color: #172033;
+        }
+
+        /* Navigation - same as dashboard for consistency */
+        nav {
+            background: #ffffff;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #dbe3ef;
+            box-shadow: 0 8px 24px rgba(22, 32, 51, 0.05);
+        }
+
+        nav h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        nav h1 span {
+            color: #0f766e;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #5f6f89;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .nav-links a:hover {
+            background: #eef6f5;
+            color: #0f766e;
+        }
+
+        .nav-links a.active {
+            background: #eef6f5;
+            color: #0f766e;
+            font-weight: 700;
+        }
+
+        .flash {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .nav-links a.logout {
+            background: #172033;
+            color: #ffffff;
+        }
+
+        .nav-links a.logout:hover {
+            background: #0f766e;
+            color: #ffffff;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            color: #5f6f89;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .btn {
+            background: #0f766e;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background: #115e59;
+        }
+
+        /* Rooms table - sorted by building, floor, room */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border: 1px solid #dbe3ef;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(22, 32, 51, 0.06);
+        }
+
+        thead tr {
+            background: #ffffff;
+            border-bottom: 1px solid #dbe3ef;
+        }
+
+        th {
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 12px;
+            color: #5f6f89;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e5edf6;
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: #eef6f5;
+        }
+
+        td {
+            padding: 16px 20px;
+            font-size: 14px;
+        }
+
+        /* Status badge - green if assigned, red if empty */
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.assigned {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge.empty {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* Assign person dropdown form */
+        .assign-form {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        select {
+            background: #ffffff;
+            border: 1px solid #dbe3ef;
+            color: #172033;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .assign-btn {
+            background: #172033;
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .assign-btn:hover {
+            background: #0f766e;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #5f6f89;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #7b8ca6;
+            font-size: 12px;
+            margin-top: 60px;
+            border-top: 1px solid #dbe3ef;
+        }
+
+        footer a {
+            color: #0f766e;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        footer a:hover {
+            color: #172033;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <h1>AMS <span>Facilities</span></h1>
+        <div class="nav-links">
+            <a href="/dashboard" {% if request.url.path == '/dashboard' %}class="active"{% endif %}>Dashboard</a>
+            <a href="/rooms" {% if request.url.path == '/rooms' %}class="active"{% endif %}>Rooms</a>
+            <a href="/rooms/add" {% if request.url.path == '/rooms/add' %}class="active"{% endif %}>Add Room</a>
+            <a href="/people" {% if request.url.path.startswith('/people') %}class="active"{% endif %}>People</a>
+            <a href="/logout" class="logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        {% if flash %}
+        <div class="flash">{{ flash }}</div>
+        {% endif %}
+
+        <div class="page-header">
+            <div>
+                <div class="page-title">Rooms</div>
+                <!-- Sorted by building, floor, then room number in main.py ORDER BY -->
+                <div class="page-subtitle">All rooms sorted by building, floor, and room number</div>
+            </div>
+            <a href="/rooms/add" class="btn">+ Add Room</a>
+        </div>
+
+        {% if rooms %}
+        <!-- Main rooms table - this is what Dan specifically asked for -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Building</th>
+                    <th>Floor</th>
+                    <th>Room</th>
+                    <th>Name</th>
+                    <!-- Status shows if someone is assigned or room is empty -->
+                    <th>Status</th>
+                    <th>Assign Person</th>
+                    <th>Remove</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Jinja2 loop - renders one row per room from the database -->
+                {% for room in rooms %}
+                <tr>
+                    <!-- Navigate the relationship chain: room > floor > building -->
+                    <td>{{ room.floor.building.name }}</td>
+                    <td>Floor {{ room.floor.floor_number }}</td>
+                    <td>{{ room.room_number }}</td>
+                    <td>{{ room.name }}</td>
+                    <td>
+                        <!-- If person is assigned show green badge, else red empty badge -->
+                        {% if room.person %}
+                        <span class="badge assigned">
+                            {{ room.person.first_name }} {{ room.person.last_name }}
+                        </span>
+                        {% else %}
+                        <span class="badge empty">Empty</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <!-- Dropdown form POSTs to /rooms/{id}/assign in main.py -->
+                        <!-- Updates person_id on the room record in the database -->
+                        <form method="post" action="/rooms/{{ room.id }}/assign" class="assign-form">
+                            <select name="person_id">
+                                <option value="0">-- Unassign --</option>
+                                {% for person in people %}
+                                <option value="{{ person.id }}" {% if room.person and room.person.id == person.id %}selected{% endif %}>
+                                    {{ person.first_name }} {{ person.last_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="assign-btn">Assign</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form method="post" action="/rooms/{{ room.id }}/delete" onsubmit="return confirm('Delete {{ room.room_number }} - {{ room.name }}?')">
+                            <button type="submit" class="delete-btn">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+        <!-- Empty state - shows before any rooms are added -->
+        <div class="empty-state">
+            No rooms yet. Add your first room to get started.
+            <br><br>
+            <a href="/rooms/add" class="btn">+ Add Room</a>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <footer>
+        Engineered by <a href="https://NaimLindsay.com" target="_blank" rel="noopener noreferrer">Naim Lindsay</a> | 2026
+    </footer>
+</body>
+
+</html>

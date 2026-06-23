@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AMS Facilities Manager - People</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f5f7fb;
+            color: #172033;
+        }
+
+        /* Same nav as every other page - consistent design */
+        nav {
+            background: #ffffff;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #dbe3ef;
+            box-shadow: 0 8px 24px rgba(22, 32, 51, 0.05);
+        }
+
+        nav h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        nav h1 span {
+            color: #0f766e;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #5f6f89;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .nav-links a:hover {
+            background: #eef6f5;
+            color: #0f766e;
+        }
+
+        .nav-links a.active {
+            background: #eef6f5;
+            color: #0f766e;
+            font-weight: 700;
+        }
+
+        .flash {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .nav-links a.logout {
+            background: #172033;
+            color: #ffffff;
+        }
+
+        .nav-links a.logout:hover {
+            background: #0f766e;
+            color: #ffffff;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 32px;
+            gap: 40px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            color: #5f6f89;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        /* Add person form card */
+        .form-card {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 24px;
+            border: 1px solid #dbe3ef;
+            min-width: 320px;
+            box-shadow: 0 10px 30px rgba(22, 32, 51, 0.06);
+        }
+
+        .form-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #172033;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: #5f6f89;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 14px;
+            background: #f8fafc;
+            border: 1px solid #dbe3ef;
+            border-radius: 8px;
+            color: #172033;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #0f766e;
+        }
+
+        .btn {
+            background: #0f766e;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .btn:hover {
+            background: #115e59;
+        }
+
+        /* People table */
+        .table-section {
+            flex: 1;
+            background: #ffffff;
+            border: 1px solid #dbe3ef;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(22, 32, 51, 0.06);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: #ffffff;
+            border-bottom: 1px solid #dbe3ef;
+        }
+
+        th {
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 12px;
+            color: #5f6f89;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e5edf6;
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: #eef6f5;
+        }
+
+        td {
+            padding: 16px 20px;
+            font-size: 14px;
+        }
+
+        /* Room assignment badge */
+        .room-badge {
+            background: #dcfce7;
+            color: #166534;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .no-room {
+            color: #5f6f89;
+            font-size: 13px;
+        }
+
+        /* Delete button - red to signal destructive action */
+        .delete-btn {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #7b8ca6;
+            font-size: 12px;
+            margin-top: 60px;
+            border-top: 1px solid #dbe3ef;
+        }
+
+        footer a {
+            color: #0f766e;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        footer a:hover {
+            color: #172033;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation - People added to nav -->
+    <nav>
+        <h1>AMS <span>Facilities</span></h1>
+        <div class="nav-links">
+            <a href="/dashboard" {% if request.url.path == '/dashboard' %}class="active"{% endif %}>Dashboard</a>
+            <a href="/rooms" {% if request.url.path == '/rooms' %}class="active"{% endif %}>Rooms</a>
+            <a href="/rooms/add" {% if request.url.path == '/rooms/add' %}class="active"{% endif %}>Add Room</a>
+            <a href="/people" {% if request.url.path.startswith('/people') %}class="active"{% endif %}>People</a>
+            <a href="/logout" class="logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        {% if flash %}
+        <div class="flash">{{ flash }}</div>
+        {% endif %}
+
+        <div class="page-header">
+
+            <!-- People table on the left -->
+            <div class="table-section">
+                <div class="page-title">People</div>
+                <!-- Shows all staff and what room they are currently assigned to -->
+                <div class="page-subtitle">Manage staff and room assignments</div>
+                <br>
+
+                {% if people %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Email</th>
+                            <!-- Shows current room assignment pulled via relationship -->
+                            <th>Assigned Room</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Loop through all people from the database -->
+                        {% for person in people %}
+                        <tr>
+                            <td>{{ person.first_name }}</td>
+                            <td>{{ person.last_name }}</td>
+                            <td>{{ person.email }}</td>
+                            <td>
+                                <!-- Navigate relationship: person > rooms -->
+                                <!-- A person can only be in one room at a time -->
+                                {% if person.rooms %}
+                                <span class="room-badge">
+                                    {{ person.rooms[0].room_number }} - {{ person.rooms[0].name }}
+                                </span>
+                                {% else %}
+                                <span class="no-room">Not assigned</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <!-- Delete POSTs to /people/{id}/delete in main.py -->
+                                <!-- main.py unassigns from rooms first then deletes -->
+                                <!-- This prevents foreign key errors in the database -->
+                                <div style="display:flex; gap:8px;">
+                                    <!-- Edit navigates to the edit page with current person data pre-filled -->
+                                    <a href="/people/{{ person.id }}/edit"
+                                        style="background:#172033; color:#ffffff; border:none; padding:6px 14px; border-radius:6px; font-size:12px; font-weight:600; text-decoration:none;">
+                                        Edit
+                                    </a>
+                                    <!-- Delete removes person and unassigns from any rooms -->
+                                    <form method="post" action="/people/{{ person.id }}/delete">
+                                        <button type="submit" class="delete-btn"
+                                            onclick="return confirm('Remove {{ person.first_name }} {{ person.last_name }}?')">
+                                            Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="color:#5f6f89">No people yet. Add your first staff member.</p>
+                {% endif %}
+            </div>
+
+            <!-- Add person form on the right -->
+            <div class="form-card">
+                <div class="form-title">Add New Person</div>
+                <!-- POSTs to /people/add in main.py -->
+                <!-- Creates Person object and commits to database -->
+                <form method="post" action="/people/add">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" name="first_name" placeholder="First name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" name="last_name" placeholder="Last name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" placeholder="email@company.com" required>
+                    </div>
+                    <button type="submit" class="btn">Add Person</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        Engineered by <a href="https://NaimLindsay.com" target="_blank" rel="noopener noreferrer">Naim Lindsay</a> | 2026
+    </footer>
+
+</body>
+
+</html>

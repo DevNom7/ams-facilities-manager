@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AMS Facilities Manager - Add Room</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f5f7fb;
+            color: #172033;
+        }
+
+        nav {
+            background: #ffffff;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #dbe3ef;
+            box-shadow: 0 8px 24px rgba(22, 32, 51, 0.05);
+        }
+
+        nav h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        nav h1 span {
+            color: #0f766e;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #5f6f89;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .nav-links a:hover {
+            background: #eef6f5;
+            color: #0f766e;
+        }
+
+        .nav-links a.active {
+            background: #eef6f5;
+            color: #0f766e;
+            font-weight: 700;
+        }
+
+        .nav-links a.logout {
+            background: #172033;
+            color: #ffffff;
+        }
+
+        .nav-links a.logout:hover {
+            background: #0f766e;
+            color: #ffffff;
+        }
+
+        .content {
+            padding: 40px;
+            max-width: 600px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #5f6f89;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        /* Form card */
+        .form-card {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 32px;
+            border: 1px solid #dbe3ef;
+            box-shadow: 0 10px 30px rgba(22, 32, 51, 0.06);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #5f6f89;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border: 1px solid #dbe3ef;
+            border-radius: 8px;
+            color: #172033;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #0f766e;
+        }
+
+        select option {
+            background: #ffffff;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .btn {
+            background: #0f766e;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #115e59;
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: #172033;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid #dbe3ef;
+        }
+
+        .btn-secondary:hover {
+            background: #eef6f5;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #7b8ca6;
+            font-size: 12px;
+            margin-top: 60px;
+            border-top: 1px solid #dbe3ef;
+        }
+
+        footer a {
+            color: #0f766e;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        footer a:hover {
+            color: #172033;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h1>AMS <span>Facilities</span></h1>
+        <div class="nav-links">
+            <a href="/dashboard" {% if request.url.path == '/dashboard' %}class="active"{% endif %}>Dashboard</a>
+            <a href="/rooms" {% if request.url.path == '/rooms' %}class="active"{% endif %}>Rooms</a>
+            <a href="/rooms/add" {% if request.url.path == '/rooms/add' %}class="active"{% endif %}>Add Room</a>
+            <a href="/people" {% if request.url.path.startswith('/people') %}class="active"{% endif %}>People</a>
+            <a href="/logout" class="logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        <div class="page-title">Add Room</div>
+        <!-- Dan asked for a form that inserts a new room into the database -->
+        <div class="page-subtitle">Insert a new room and assign it to a floor</div>
+
+        <div class="form-card">
+            <!-- POSTs to /rooms/add in main.py -->
+            <!-- main.py creates the Room object and commits it to the database -->
+            <form method="post" action="/rooms/add">
+
+                <!-- Room number - the identifier like 101, 202, Conference A -->
+                <div class="form-group">
+                    <label>Room Number</label>
+                    <input type="text" name="room_number" placeholder="e.g. 101, 202, Conference A" required>
+                </div>
+
+                <!-- Friendly name for the room -->
+                <div class="form-group">
+                    <label>Room Name</label>
+                    <input type="text" name="name" placeholder="e.g. Executive Suite, Server Room" required>
+                </div>
+
+                <!-- Floor dropdown - pulls from database so it stays in sync -->
+                <!-- floor_id is the foreign key that links room to floor -->
+                <div class="form-group">
+                    <label>Floor</label>
+                    <select name="floor_id" required>
+                        <option value="">Select a floor</option>
+                        <!-- Jinja2 loop through all floors passed from main.py -->
+                        {% for floor in floors %}
+                        <option value="{{ floor.id }}">
+                            {{ floor.building.name }} - Floor {{ floor.floor_number }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="btn-row">
+                    <button type="submit" class="btn">Add Room</button>
+                    <a href="/rooms" class="btn-secondary">Cancel</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        Engineered by <a href="https://NaimLindsay.com" target="_blank" rel="noopener noreferrer">Naim Lindsay</a> | 2026
+    </footer>
+</body>
+
+</html>
